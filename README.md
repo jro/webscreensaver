@@ -55,7 +55,8 @@ Install (XFCE)
 Config File
 -----------
 
-Instead of passing `-url` on the command line, you can use a config file:
+Instead of passing `-url` on the command line, you can use a config file.
+See `webscreensaver.ini.example` for a complete reference.
 
 ```ini
 [screensaver]
@@ -75,14 +76,19 @@ url = https://example.com
 
 # Optional: remove elements by tag name (comma-separated)
 # remove_tags = nav, footer
+
+# Optional: command to run when screensaver exits
+# on_exit = echo "screensaver stopped"
 ```
 
-The `inject_css`, `remove_tags` and `remove_ids` keys are used to apply
-customisations to the page after it has loaded.
+The `inject_css`, `remove_tags`, `remove_ids`, and `on_exit` options let you
+customize the page and behavior:
 
- * `inject_css`  - the CSS string will be injected into the page.
- * `remove_tags` - all tags matching the specified tag name will be removed.
- * `remove_ids`  - all tags with the specified IDs will be removed.
+ * `inject_css`  - CSS string injected into the page after load
+ * `remove_tags` - remove all elements matching these tag names
+ * `remove_ids`  - remove elements with these IDs
+ * `on_start`    - command to run when the screensaver starts
+ * `on_exit`     - command to run when the screensaver exits
 
 Multiple Screensavers
 ---------------------

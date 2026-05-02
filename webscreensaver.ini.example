@@ -1,0 +1,32 @@
+; WebScreensaver configuration file
+; Copy this to ~/.config/webscreensaver.ini and customize
+; Or specify a custom path with -c /path/to/config.ini
+
+[screensaver]
+; Required: URL to display
+url = https://example.com
+
+; Optional: Path to store cookies (useful for authenticated pages)
+; cookie_file = /home/user/.local/share/webscreensaver/cookies.txt
+
+; Optional: Disable disk caching (default: enabled)
+; disk_cache = false
+
+; Optional: CSS to inject after page loads
+; Useful for making pages screensaver-friendly
+; inject_css = 
+;     body { background: black !important; color: white !important; }
+;     .header, .footer { display: none !important; }
+
+; Optional: Remove elements by ID (comma-separated)
+; remove_ids = header, sidebar, navigation
+
+; Optional: Remove elements by tag name (comma-separated)
+; remove_tags = nav, aside, iframe
+
+; Optional: Command to run when screensaver starts
+; on_start = echo "screensaver started"
+
+; Optional: Command to run when screensaver exits
+; Useful for CEC control, notifications, etc.
+; on_exit = echo "screensaver stopped"

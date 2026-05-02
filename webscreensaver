@@ -25,6 +25,7 @@ import json
 import signal
 import argparse
 import configparser
+import subprocess
 from pathlib import Path
 
 import gi
@@ -42,7 +43,8 @@ class WebScreensaver:
     """
 
     def __init__(self, url, window_id=None, cookie_file=None, disk_cache=True,
-                 inject_css=None, remove_ids=None, remove_tags=None):
+                 inject_css=None, remove_ids=None, remove_tags=None, 
+                 on_start=None, on_exit=None):
         self.window_id = window_id
         self.url = url
         self.cookie_file = cookie_file
@@ -50,9 +52,12 @@ class WebScreensaver:
         self.inject_css = inject_css or []
         self.remove_ids = remove_ids or []
         self.remove_tags = remove_tags or []
+        self.on_start = on_start
+        self.on_exit = on_exit
         
         self.w = 640
         self.h = 480
+        self._exited = False
 
     def setup_window(self):
         """Set up GTK window, handling XScreensaver window embedding"""
@@ -147,6 +152,12 @@ class WebScreensaver:
         self.setup_cookie_jar()
 
         def terminate(*args):
+            if self.on_exit and not self._exited:
+                self._exited = True
+                try:
+                    subprocess.run(self.on_exit, shell=True, check=False)
+                except Exception as e:
+                    print(f"Error running on_exit command: {e}", file=sys.stderr)
             Gtk.main_quit()
 
         self.win.connect('destroy', terminate)
@@ -157,6 +168,13 @@ class WebScreensaver:
 
         self.win.show_all()
         self.browser.load_uri(self.url)
+        
+        # Run on_start command after everything is set up
+        if self.on_start:
+            try:
+                subprocess.run(self.on_start, shell=True, check=False)
+            except Exception as e:
+                print(f"Error running on_start command: {e}", file=sys.stderr)
 
     @classmethod
     def determine_window_id(cls, win_id=None):
@@ -201,6 +219,12 @@ def load_config(config_path):
         if 'remove_tags' in section:
             tags = section['remove_tags']
             settings['remove_tags'] = [t.strip() for t in tags.split(',') if t.strip()]
+        
+        if 'on_exit' in section:
+            settings['on_exit'] = section['on_exit']
+        
+        if 'on_start' in section:
+            settings['on_start'] = section['on_start']
     
     return settings
 
@@ -218,6 +242,10 @@ def main():
                         help='Store cookies in PATH')
     parser.add_argument('-no-cache', action='store_true', 
                         help='Disable disk caching of website data')
+    parser.add_argument('-on-exit', metavar='COMMAND',
+                        help='Command to run when screensaver exits')
+    parser.add_argument('-on-start', metavar='COMMAND',
+                        help='Command to run when screensaver starts')
     
     args = parser.parse_args()
 
@@ -239,6 +267,8 @@ def main():
     inject_css = settings.get('inject_css', [])
     remove_ids = settings.get('remove_ids', [])
     remove_tags = settings.get('remove_tags', [])
+    on_exit = args.on_exit or settings.get('on_exit')
+    on_start = args.on_start or settings.get('on_start')
 
     if not url or url == 'about:blank':
         print("Error: No URL specified. Use -url or -c/--config", file=sys.stderr)
@@ -252,7 +282,9 @@ def main():
         disk_cache=disk_cache,
         inject_css=inject_css,
         remove_ids=remove_ids,
-        remove_tags=remove_tags
+        remove_tags=remove_tags,
+        on_start=on_start,
+        on_exit=on_exit
     )
     saver.setup()
 
