@@ -28,16 +28,15 @@ Copy `webscreensaver` into `/usr/libexec/xscreensaver` (or `/usr/lib/screensaver
 
 ```
     programs:
-                  webscreensaver                  \n\
+                  webscreensaver -url <url_to_the_page_you_want>                  \n\
 ```
 
-If you wish to set the url:
+Or use a config file (see below):
 
 ```
-    -url <url_to_the_page_you_want>
+    programs:
+                  webscreensaver -c /home/user/.config/webscreensaver.ini         \n\
 ```
-
-Otherwise it will choose a random one.
 
 You can persist cookies by specifying a cookie file:
 
@@ -53,37 +52,51 @@ Install (XFCE)
  1. Copy `webscreensaver` into `/usr/lib/xscreensaver`.
  2. Copy `webscreensaver.desktop` into `/usr/share/applications/screensavers`.
 
-Sites List
-----------
+Config File
+-----------
 
-The list of sites chosen can be customised via a configuration file (TOML).
+Instead of passing `-url` on the command line, you can use a config file:
 
-The format of the file is series of sections (one per site) as follows:
+```ini
+[screensaver]
+url = https://example.com
 
-```
-    [thisisasite]
-    url = "http://abcd.efg"
-    inject_css = "body { color: black }"
-    remove_tags = ["header", "hullo"]
-    remove_ids = ["hellohello", "heyhey"]
+# Optional: persist cookies (useful for pages that require login)
+# cookie_file = /home/user/.local/share/webscreensaver/cookies.txt
+
+# Optional: disable disk cache
+# disk_cache = false
+
+# Optional: inject CSS after page load
+# inject_css = body { background: black; }
+
+# Optional: remove elements by ID (comma-separated)
+# remove_ids = header, sidebar
+
+# Optional: remove elements by tag name (comma-separated)
+# remove_tags = nav, footer
 ```
 
 The `inject_css`, `remove_tags` and `remove_ids` keys are used to apply
-customisations to the page after it has loaded. The value can be either
-a single string or a list of strings.
+customisations to the page after it has loaded.
 
  * `inject_css`  - the CSS string will be injected into the page.
  * `remove_tags` - all tags matching the specified tag name will be removed.
  * `remove_ids`  - all tags with the specified IDs will be removed.
 
-Cycling
--------
+Multiple Screensavers
+---------------------
 
-If you set your screensaver settings to "cycle", you should use
-`-cycle` which will pick the next screensaver in the list each time
-WebScreensaver is run. (Cycling is implemented in XScreensaver by stopping
-the current screensaver program and starting another one -- even in the
-case of a single screensaver being selected.)
+To show different pages, create multiple config files and add a separate
+`~/.xscreensaver` entry for each one pointing at a different config:
+
+```
+    programs:
+                  webscreensaver -c /home/user/.config/calendar.ini               \n\
+                  webscreensaver -c /home/user/.config/dashboard.ini              \n\
+```
+
+XScreensaver will cycle between them according to your screensaver settings.
 
 3rd Party Packages
 ------------------
