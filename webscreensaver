@@ -84,28 +84,22 @@ class WebScreensaver:
     def setup_browser(self):
         """Configure WebKit browser settings"""
         self.browser = WebKit.WebView()
-        
+
         settings = self.browser.get_settings()
-        
-        # Enable WebGL if available
         try:
             settings.set_enable_webgl(True)
         except Exception:
             pass
 
-        # Configure caching
         if self.disk_cache:
             context = self.browser.get_context()
             context.set_cache_model(WebKit.CacheModel.WEB_BROWSER)
 
-        # Adjust zoom for small preview windows
         if self.w < 320 and self.h < 240:
             self.browser.set_full_content_zoom(True)
             self.browser.set_zoom_level(0.4)
 
         self.browser.set_size_request(self.w, self.h)
-        
-        # Connect load handler for customizations
         self.browser.connect('load-changed', self.handle_load_changed)
 
     def setup_cookie_jar(self):
@@ -192,40 +186,20 @@ def load_config(config_path):
     """Load configuration from INI file"""
     config = configparser.ConfigParser()
     config.read(config_path)
-    
+    if 'screensaver' not in config:
+        return {}
+    section = config['screensaver']
     settings = {}
-    
-    if 'screensaver' in config:
-        section = config['screensaver']
-        
-        if 'url' in section:
-            settings['url'] = section['url']
-        
-        if 'cookie_file' in section:
-            settings['cookie_file'] = section['cookie_file']
-        
-        if 'disk_cache' in section:
-            settings['disk_cache'] = section.getboolean('disk_cache', True)
-        
-        if 'inject_css' in section:
-            # Support both single string and multiple lines
-            css = section['inject_css']
-            settings['inject_css'] = [c.strip() for c in css.split('\n') if c.strip()]
-        
-        if 'remove_ids' in section:
-            ids = section['remove_ids']
-            settings['remove_ids'] = [i.strip() for i in ids.split(',') if i.strip()]
-        
-        if 'remove_tags' in section:
-            tags = section['remove_tags']
-            settings['remove_tags'] = [t.strip() for t in tags.split(',') if t.strip()]
-        
-        if 'on_exit' in section:
-            settings['on_exit'] = section['on_exit']
-        
-        if 'on_start' in section:
-            settings['on_start'] = section['on_start']
-    
+    for key in ('url', 'cookie_file', 'on_start', 'on_exit'):
+        if key in section:
+            settings[key] = section[key]
+    if 'disk_cache' in section:
+        settings['disk_cache'] = section.getboolean('disk_cache')
+    if 'inject_css' in section:
+        settings['inject_css'] = [v.strip() for v in section['inject_css'].split('\n') if v.strip()]
+    for key in ('remove_ids', 'remove_tags'):
+        if key in section:
+            settings[key] = [v.strip() for v in section[key].split(',') if v.strip()]
     return settings
 
 
