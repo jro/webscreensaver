@@ -77,12 +77,15 @@ url = https://example.com
 # Optional: remove elements by tag name (comma-separated)
 # remove_tags = nav, footer
 
+# Optional: command to run when screensaver starts
+# on_start = echo "screensaver started" >> /tmp/webscreensaver.log
+
 # Optional: command to run when screensaver exits
-# on_exit = echo "screensaver stopped"
+# on_exit = echo "screensaver stopped" >> /tmp/webscreensaver.log
 ```
 
-The `inject_css`, `remove_tags`, `remove_ids`, and `on_exit` options let you
-customize the page and behavior:
+The `inject_css`, `remove_tags`, and `remove_ids` options let you customize the
+page; `on_start` and `on_exit` run shell commands at screensaver start and exit:
 
  * `inject_css`  - CSS string injected into the page after load
  * `remove_tags` - remove all elements matching these tag names
