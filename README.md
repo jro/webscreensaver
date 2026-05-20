@@ -1,11 +1,7 @@
 webscreensaver
 ==============
 
-A screen hack which uses WebKit and works with XScreensaver or XFCE.
-
-**NOTE:** If you are using Wayland this is unlikely to work. Wayland does not support XScreensaver.
-
-**GNOME Users:** There have been reports of this not working with Gnome.
+A screen hack which uses WebKit and works with XScreensaver or XFCE. If you are using Wayland this is unlikely to work. Wayland does not support XScreensaver.
 
 Dependencies
 ------------
@@ -28,16 +24,15 @@ Copy `webscreensaver` into `/usr/libexec/xscreensaver` (or `/usr/lib/screensaver
 
 ```
     programs:
-                  webscreensaver                  \n\
+                  webscreensaver -url <url_to_the_page_you_want>                  \n\
 ```
 
-If you wish to set the url:
+Or use a config file (see below):
 
 ```
-    -url <url_to_the_page_you_want>
+    programs:
+                  webscreensaver -c /home/user/.config/webscreensaver.ini         \n\
 ```
-
-Otherwise it will choose a random one.
 
 You can persist cookies by specifying a cookie file:
 
@@ -53,41 +48,67 @@ Install (XFCE)
  1. Copy `webscreensaver` into `/usr/lib/xscreensaver`.
  2. Copy `webscreensaver.desktop` into `/usr/share/applications/screensavers`.
 
-Sites List
-----------
+Config File
+-----------
 
-The list of sites chosen can be customised via a configuration file (TOML).
+Instead of passing `-url` on the command line, you can use a config file.
+See `webscreensaver.ini.example` for a complete reference.
 
-The format of the file is series of sections (one per site) as follows:
+```ini
+[screensaver]
+url = https://example.com
+
+# Optional: persist cookies (useful for pages that require login)
+# cookie_file = /home/user/.local/share/webscreensaver/cookies.txt
+
+# Optional: disable disk cache
+# disk_cache = false
+
+# Optional: inject CSS after page load
+# inject_css = body { background: black; }
+
+# Optional: remove elements by ID (comma-separated)
+# remove_ids = header, sidebar
+
+# Optional: remove elements by tag name (comma-separated)
+# remove_tags = nav, footer
+
+# Optional: command to run when screensaver starts
+# on_start = echo "screensaver started" >> /tmp/webscreensaver.log
+
+# Optional: command to run when screensaver exits
+# on_exit = echo "screensaver stopped" >> /tmp/webscreensaver.log
+```
+
+The `inject_css`, `remove_tags`, and `remove_ids` options let you customize the
+page; `on_start` and `on_exit` run shell commands at screensaver start and exit:
+
+ * `inject_css`  - CSS string injected into the page after load
+ * `remove_tags` - remove all elements matching these tag names
+ * `remove_ids`  - remove elements with these IDs
+ * `on_start`    - command to run when the screensaver starts
+ * `on_exit`     - command to run when the screensaver exits
+
+Multiple Screensavers
+---------------------
+
+To show different pages, create multiple config files and add a separate
+`~/.xscreensaver` entry for each one pointing at a different config:
 
 ```
-    [thisisasite]
-    url = "http://abcd.efg"
-    inject_css = "body { color: black }"
-    remove_tags = ["header", "hullo"]
-    remove_ids = ["hellohello", "heyhey"]
+    programs:
+                  webscreensaver -c /home/user/.config/calendar.ini               \n\
+                  webscreensaver -c /home/user/.config/dashboard.ini              \n\
 ```
 
-The `inject_css`, `remove_tags` and `remove_ids` keys are used to apply
-customisations to the page after it has loaded. The value can be either
-a single string or a list of strings.
+XScreensaver will cycle between them according to your screensaver settings.
 
- * `inject_css`  - the CSS string will be injected into the page.
- * `remove_tags` - all tags matching the specified tag name will be removed.
- * `remove_ids`  - all tags with the specified IDs will be removed.
-
-Cycling
+Credits
 -------
 
-If you set your screensaver settings to "cycle", you should use
-`-cycle` which will pick the next screensaver in the list each time
-WebScreensaver is run. (Cycling is implemented in XScreensaver by stopping
-the current screensaver program and starting another one -- even in the
-case of a single screensaver being selected.)
+Forked from [lmartinking/webscreensaver](https://github.com/lmartinking/webscreensaver)
+by Lucas Martin-King & Thomas Reifenberger. Licensed under GPLv2.
 
-3rd Party Packages
-------------------
-
-You can install webscreensaver easily using these packages (unsupported):
-
- * Arch Linux (AUR) - `webscreensaver-git` - https://aur.archlinux.org/packages/webscreensaver-git
+This fork strips the built-in demo catalog and cycling in favour of a simpler
+single-URL / config-file workflow, and adds `on_start`/`on_exit` hooks and
+inline page customisation options.
