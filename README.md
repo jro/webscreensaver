@@ -104,9 +104,12 @@ To show different pages, create multiple config files and add a separate
 
 XScreensaver will cycle between them according to your screensaver settings.
 
-3rd Party Packages
-------------------
+Credits
+-------
 
-You can install webscreensaver easily using these packages (unsupported):
+Forked from [lmartinking/webscreensaver](https://github.com/lmartinking/webscreensaver)
+by Lucas Martin-King & Thomas Reifenberger. Licensed under GPLv2.
 
- * Arch Linux (AUR) - `webscreensaver-git` - https://aur.archlinux.org/packages/webscreensaver-git
+This fork strips the built-in demo catalog and cycling in favour of a simpler
+single-URL / config-file workflow, and adds `on_start`/`on_exit` hooks and
+inline page customisation options.
